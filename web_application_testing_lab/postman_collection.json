@@ -1,0 +1,55 @@
+{
+  "info": {
+    "name": "Web Application Testing Lab",
+    "description": "Local API testing collection. Set base_url to http://127.0.0.1:5000",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{"key": "base_url", "value": "http://127.0.0.1:5000"}],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {"method": "GET", "url": "{{base_url}}/health"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+        "pm.test('Service is healthy', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+      ]}}]
+    },
+    {
+      "name": "Login - Positive",
+      "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\n  \"email\": \"tester@example.com\",\n  \"password\": \"Test@123\"\n}", "options": {"raw": {"language": "json"}}},
+        "url": "{{base_url}}/api/login"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Login succeeds', () => pm.response.to.have.status(200));",
+        "pm.test('Success flag is true', () => pm.expect(pm.response.json().success).to.eql(true));"
+      ]}}]
+    },
+    {
+      "name": "Login - Negative",
+      "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\n  \"email\": \"tester@example.com\",\n  \"password\": \"wrong\"\n}", "options": {"raw": {"language": "json"}}},
+        "url": "{{base_url}}/api/login"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Invalid credentials return 401', () => pm.response.to.have.status(401));"
+      ]}}]
+    },
+    {
+      "name": "List Users",
+      "request": {"method": "GET", "url": "{{base_url}}/api/users"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Users endpoint returns 200', () => pm.response.to.have.status(200));",
+        "pm.test('Users is an array', () => pm.expect(pm.response.json().users).to.be.an('array'));"
+      ]}}]
+    },
+    {
+      "name": "Create User",
+      "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\n  \"name\": \"Asha Patel\",\n  \"email\": \"asha@example.com\"\n}", "options": {"raw": {"language": "json"}}},
+        "url": "{{base_url}}/api/users"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('User is created', () => pm.response.to.have.status(201));",
+        "pm.test('Created user has an id', () => pm.expect(pm.response.json().user.id).to.exist);"
+      ]}}]
+    }
+  ]
+}
